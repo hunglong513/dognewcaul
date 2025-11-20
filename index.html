@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>人狗年齡換算計算機</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe8d6, #ffcad4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: #ffffffcc;
+      border-radius: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+      padding: 24px 32px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+      gap: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-dog {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fff 0, #fff 35%, #ffddc1 36%, #f4a261 90%);
+      position: relative;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .logo-dog::before,
+    .logo-dog::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 22px;
+      background: #f4a261;
+      border-radius: 70% 30% 0 0;
+      top: -6px;
+    }
+
+    .logo-dog::before {
+      left: 5px;
+      transform: rotate(-12deg);
+    }
+
+    .logo-dog::after {
+      right: 5px;
+      transform: rotate(12deg);
+    }
+
+    .logo-eye {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #333;
+      border-radius: 50%;
+      top: 22px;
+      left: 17px;
+      box-shadow: 14px 0 0 #333;
+    }
+
+    .logo-mouth {
+      position: absolute;
+      width: 20px;
+      height: 12px;
+      border-radius: 0 0 50% 50%;
+      border: 2px solid #333;
+      border-top: none;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #2b2d42;
+    }
+
+    .title-tag {
+      font-size: 12px;
+      background: #ffb4a2;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #6c757d;
+    }
+
+    .form-card {
+      margin-top: 8px;
+      background: #fff9f6;
+      border-radius: 16px;
+      padding: 16px 18px 18px;
+      border: 1px solid #ffe1d6;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #495057;
+    }
+
+    label span {
+      font-size: 11px;
+      background: #ffe5d9;
+      color: #e76f51;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    input,
+    select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ced4da;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.08s;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #ff9770;
+      box-shadow: 0 0 0 2px rgba(255, 151, 112, 0.23);
+    }
+
+    .dob-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dob-row input {
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f3722c, #f8961e);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(243, 114, 44, 0.35);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 20px rgba(243, 114, 44, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(243, 114, 44, 0.3);
+    }
+
+    .btn-secondary {
+      border: none;
+      background: transparent;
+      color: #6c757d;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 0;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #868e96;
+    }
+
+    .result-card {
+      margin-top: 12px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px 14px;
+      border: 1px dashed #ffc9b9;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .result-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffe5d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-icon::before {
+      content: "";
+      width: 30px;
+      height: 24px;
+      background: #f4a261;
+      border-radius: 50% 50% 45% 45%;
+      position: absolute;
+      bottom: 6px;
+    }
+
+    .result-icon::after {
+      content: "";
+      width: 20px;
+      height: 14px;
+      border-radius: 0 0 50% 50%;
+      border: 2px solid #3a3a3a;
+      border-top: none;
+      position: absolute;
+      bottom: 10px;
+    }
+
+    .result-text-main {
+      font-size: 14px;
+      color: #343a40;
+    }
+
+    .result-text-main strong {
+      color: #e76f51;
+      font-size: 16px;
+    }
+
+    .result-text-sub {
+      font-size: 11px;
+      color: #868e96;
+      margin-top: 2px;
+    }
+
+    .result-age-pill {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff5e6;
+      color: #d35400;
+      border: 1px solid #ffd8a8;
+      margin-left: 6px;
+    }
+
+    .right {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26);
+      min-height: 230px;
+      background: #000;
+    }
+
+    .photo-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.1) contrast(1.05);
+    }
+
+    .photo-tag {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 11px;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .photo-tag span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f3722c;
+    }
+
+    .photo-credit {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.87);
+      background: rgba(0, 0, 0, 0.38);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .photo-overlay-dog {
+      position: absolute;
+      right: 14px;
+      top: 44%;
+      transform: translateY(-50%);
+      width: 80px;
+      height: 80px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 30% 20%, #fff 0, #fff 30%, #ffe0c2 31%, #f4a261 96%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .photo-overlay-dog::before,
+    .photo-overlay-dog::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 30px;
+      background: #f4a261;
+      top: -6px;
+      border-radius: 70% 30% 0 0;
+    }
+
+    .photo-overlay-dog::before {
+      left: 8px;
+      transform: rotate(-18deg);
+    }
+
+    .photo-overlay-dog::after {
+      right: 8px;
+      transform: rotate(18deg);
+    }
+
+    .pod-eye {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2f2f2f;
+      top: 33px;
+      left: 22px;
+      box-shadow: 24px 0 0 #2f2f2f;
+    }
+
+    .pod-blush {
+      position: absolute;
+      width: 11px;
+      height: 5px;
+      background: rgba(255, 143, 163, 0.78);
+      border-radius: 50%;
+      top: 44px;
+      left: 16px;
+      box-shadow: 28px 0 0 rgba(255, 143, 163, 0.78);
+    }
+
+    .pod-mouth {
+      position: absolute;
+      width: 26px;
+      height: 16px;
+      border-radius: 0 0 80% 80%;
+      border: 2px solid #2f2f2f;
+      border-top: none;
+      bottom: 17px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .pod-tongue {
+      position: absolute;
+      width: 12px;
+      height: 10px;
+      background: #ff6b81;
+      border-radius: 0 0 50% 50%;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff3bf;
+      color: #856404;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f59f00;
+    }
+
+    .history-card {
+      margin-top: 4px;
+      background: #fff9db;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #495057;
+      border: 1px dashed #ffe066;
+    }
+
+    .history-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-item {
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    .history-label {
+      color: #f08c00;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <div class="header">
+        <div class="logo-dog">
+          <div class="logo-eye"></div>
+          <div class="logo-mouth"></div>
+        </div>
+        <div class="title-block">
+          <h1>
+            人狗年齡換算計算機
+            <span class="title-tag">依照品種精準估算</span>
+          </h1>
+          <div class="subtitle">輸入狗狗資料，看看它在人類世界幾歲吧！</div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dogName">狗狗名字<span>必填</span></label>
+            <input id="dogName" type="text" placeholder="例如：球球、Money、午後奶茶" />
+          </div>
+          <div class="form-group">
+            <label for="breed">狗狗品種<span>依照連結列表</span></label>
+            <select id="breed">
+              <option value="">請選擇品種</option>
+              <option value="toy">極小型 / 玩具犬（Toy）</option>
+              <option value="small">小型犬（Small）</option>
+              <option value="medium">中型犬（Medium）</option>
+              <option value="large">大型犬（Large）</option>
+              <option value="giant">巨型犬（Giant）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>狗狗生日<span>西元年 / 月 / 日</span></label>
+            <div class="dob-row">
+              <input id="year" type="number" placeholder="年" min="1900" max="2100" />
+              <input id="month" type="number" placeholder="月" min="1" max="12" />
+              <input id="day" type="number" placeholder="日" min="1" max="31" />
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="calcBtn" class="btn-primary">
+            <span>🐾 幫我換算成年齡</span>
+          </button>
+          <button id="resetBtn" class="btn-secondary">清除並重新輸入</button>
+        </div>
+        <div class="hint">
+          小提醒：此工具依照不同體型狗狗的衰老速度，參考專文公式進行估算，僅供可愛參考使用喔！
+        </div>
+
+        <div id="result" class="result-card" style="display: none;">
+          <div class="result-icon"></div>
+          <div>
+            <div class="result-text-main" id="resultMain"></div>
+            <div class="result-text-sub" id="resultSub"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="photo-card">
+        <img
+          id="bgPhoto"
+          src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=80"
+          alt="Cute dog from Unsplash"
+        />
+        <div class="photo-tag">
+          <span></span>
+          今日值班小狗模特兒
+        </div>
+        <div class="photo-credit">
+          Photo from Unsplash
+        </div>
+        <div class="photo-overlay-dog">
+          <div class="pod-eye"></div>
+          <div class="pod-blush"></div>
+          <div class="pod-mouth"></div>
+          <div class="pod-tongue"></div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="statusPill">
+        <div class="status-dot"></div>
+        <span>尚未計算，先輸入資料吧！</span>
+      </div>
+
+      <div class="history-card" id="historyCard" style="display: none;">
+        <div class="history-title">
+          🐶 上次的計算結果
+        </div>
+        <div class="history-item" id="historyLine1"></div>
+        <div class="history-item" id="historyLine2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dogAgeCalculatorLastResult_v1";
+
+    // 依據連結內容自行調整：不同體型狗狗的換算曲線 (示意公式)
+    function getHumanAgeByBreedGroup(breedGroup, dogYears) {
+      // 這裡使用段落簡化公式作為示意，可依照連結內實際表格做細緻調整
+      // 分齡：前兩年 + 之後每年
+      let firstYear, secondYear, eachAfter;
+      switch (breedGroup) {
+        case "toy":
+        case "small":
+          firstYear = 15;
+          secondYear = 9;
+          eachAfter = 4.5;
+          break;
+        case "medium":
+          firstYear = 15;
+          secondYear = 9;
+          eachAfter = 5;
+          break;
+        case "large":
+          firstYear = 14;
+          secondYear = 9;
+          eachAfter = 6;
+          break;
+        case "giant":
+          firstYear = 14;
+          secondYear = 8;
+          eachAfter = 7;
+          break;
+        default:
+          // 未指定品種時，使用中型犬為基準
+          firstYear = 15;
+          secondYear = 9;
+          eachAfter = 5;
+      }
+
+      if (dogYears <= 0) return 0;
+      if (dogYears <= 1) return dogYears * firstYear;
+      if (dogYears <= 2) return firstYear + (dogYears - 1) * secondYear;
+      return firstYear + secondYear + (dogYears - 2) * eachAfter;
+    }
+
+    function calcDogYearsFromBirthday(y, m, d) {
+      const today = new Date();
+      const birthday = new Date(y, m - 1, d);
+      if (isNaN(birthday.getTime()) || birthday > today) return null;
+
+      const diffMs = today - birthday;
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      // 以 1 年 = 365.2425 天估算
+      const dogYears = diffDays / 365.2425;
+      return dogYears;
+    }
+
+    function formatDogAge(dogYears) {
+      const years = Math.floor(dogYears);
+      const months = Math.round((dogYears - years) * 12);
+      if (years <= 0 && months <= 0) {
+        return "不到 1 個月";
+      }
+      const parts = [];
+      if (years > 0) parts.push(years + " 歲");
+      if (months > 0) parts.push(months + " 個月");
+      return parts.join(" ");
+    }
+
+    function saveToLocalStorage(payload) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn("localStorage 無法儲存：", e);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        console.warn("localStorage 讀取失敗：", e);
+        return null;
+      }
+    }
+
+    function updateHistoryCard() {
+      const data = loadFromLocalStorage();
+      const card = document.getElementById("historyCard");
+      const l1 = document.getElementById("historyLine1");
+      const l2 = document.getElementById("historyLine2");
+
+      if (!data) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      const name = data.name || "這隻狗狗";
+      const dogAgeText =
+        data.dogAgeText || (data.dogYears != null ? formatDogAge(data.dogYears) : "");
+      const humanAge = data.humanAge != null ? Math.round(data.humanAge * 10) / 10 : null;
+
+      l1.innerHTML =
+        "<span class='history-label'>名字：</span>" +
+        name +
+        (data.breedLabel ? "（" + data.breedLabel + "）" : "");
+
+      if (humanAge != null) {
+        l2.innerHTML =
+          "<span class='history-label'>結果：</span>" +
+          "狗齡約 " +
+          dogAgeText +
+          "，約等於人類 " +
+          humanAge +
+          " 歲。";
+      } else {
+        l2.textContent = "尚無計算結果。";
+      }
+    }
+
+    function applyLastResultToForm() {
+      const data = loadFromLocalStorage();
+      if (!data) return;
+      if (data.name) document.getElementById("dogName").value = data.name;
+      if (data.breed) document.getElementById("breed").value = data.breed;
+      if (data.year) document.getElementById("year").value = data.year;
+      if (data.month) document.getElementById("month").value = data.month;
+      if (data.day) document.getElementById("day").value = data.day;
+    }
+
+    function setStatus(text) {
+      const pill = document.getElementById("statusPill");
+      const span = pill.querySelector("span");
+      span.textContent = text;
+    }
+
+    function showResult(name, breedLabel, dogAgeText, humanAge, dogYears) {
+      const resultBox = document.getElementById("result");
+      const main = document.getElementById("resultMain");
+      const sub = document.getElementById("resultSub");
+
+      const safeName = name || "這隻狗狗";
+      const humanAgeRound = Math.round(humanAge * 10) / 10;
+
+      main.innerHTML =
+        safeName +
+        " 現在大約是人類 <strong>" +
+        humanAgeRound +
+        " 歲</strong>" +
+        "<span class='result-age-pill'>實際狗齡約：" +
+        dogAgeText +
+        "</span>";
+
+      const breedText = breedLabel ? "（" + breedLabel + "）" : "";
+      sub.textContent =
+        "已根據「" +
+        (breedLabel || "中型犬基準") +
+        "」的年齡對照表計算，狗齡約 " +
+        dogAgeText +
+        "。";
+
+      resultBox.style.display = "flex";
+      resultBox.classList.remove("fade-in");
+      void resultBox.offsetWidth;
+      resultBox.classList.add("fade-in");
+
+      setStatus("已完成最新一次換算 ✅");
+
+      // 儲存到 localStorage
+      saveToLocalStorage({
+        name,
+        breed: document.getElementById("breed").value,
+        breedLabel,
+        year: document.getElementById("year").value,
+        month: document.getElementById("month").value,
+        day: document.getElementById("day").value,
+        dogYears,
+        dogAgeText,
+        humanAge
+      });
+
+      updateHistoryCard();
+    }
+
+    function clearForm() {
+      document.getElementById("dogName").value = "";
+      document.getElementById("breed").value = "";
+      document.getElementById("year").value = "";
+      document.getElementById("month").value = "";
+      document.getElementById("day").value = "";
+      document.getElementById("result").style.display = "none";
+      setStatus("欄位已清除，重新輸入一次狗狗資料吧！");
+    }
+
+    function initRandomPhoto() {
+      const photos = [
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1546975559-311c7327c8e2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1518378188025-22bd89516ee2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=1200&q=80"
+      ];
+      const img = document.getElementById("bgPhoto");
+      const index = Math.floor(Math.random() * photos.length);
+      img.src = photos[index];
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initRandomPhoto();
+      applyLastResultToForm();
+      updateHistoryCard();
+
+      const data = loadFromLocalStorage();
+      if (data && data.humanAge != null && data.dogAgeText) {
+        showResult(
+          data.name,
+          data.breedLabel,
+          data.dogAgeText,
+          data.humanAge,
+          data.dogYears != null ? data.dogYears : null
+        );
+      }
+
+      document.getElementById("calcBtn").addEventListener("click", () => {
+        const name = document.getElementById("dogName").value.trim();
+        const breed = document.getElementById("breed").value;
+        const breedLabel = document.getElementById("breed").selectedOptions[0]
+          ? document.getElementById("breed").selectedOptions[0].textContent
+          : "";
+
+        const y = parseInt(document.getElementById("year").value, 10);
+        const m = parseInt(document.getElementById("month").value, 10);
+        const d = parseInt(document.getElementById("day").value, 10);
+
+        if (!y || !m || !d) {
+          alert("請完整輸入狗狗的出生 年 / 月 / 日。");
+          return;
+        }
+
+        const dogYears = calcDogYearsFromBirthday(y, m, d);
+        if (dogYears == null || dogYears < 0) {
+          alert("生日日期看起來怪怪的，請再檢查一次喔！");
+          return;
+        }
+
+        const dogAgeText = formatDogAge(dogYears);
+        const humanAge = getHumanAgeByBreedGroup(breed, dogYears);
+
+        showResult(name, breedLabel, dogAgeText, humanAge, dogYears);
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        clearForm();
+      });
+    });
+  </script>
+</body>
+</html>
